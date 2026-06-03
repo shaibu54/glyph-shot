@@ -2,6 +2,10 @@
 
 A one-handed skill game for the Nothing Phone (3) **Glyph Matrix** (the 25×25 LED display on the back). Built on Nothing's official Glyph Matrix Developer Kit. The toy is called **Power Shot**.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Glyph Shot gameplay on the Glyph Matrix" width="320">
+</p>
+
 ## How to play
 A cannon sits bottom-left; a target sits out on the right. Using the **Glyph Button** on the back:
 
