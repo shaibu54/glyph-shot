@@ -100,14 +100,20 @@ class GlyphShotService : GlyphMatrixService("Glyph-Shot") {
                 pushFrame(projectile = pt, trail = trail)
                 delay(FLIGHT_TICK_MS)
             }
-            if (shot.hit) {
-                flashAt(shot.landingX)
-                game.applyResult(true)
-                pushScene(showCharge = false)
-            } else {
-                game.applyResult(false)
-                showGameOver()
-                scheduleAutoRestart()
+            when (game.applyShot(shot)) {
+                PowerShotGame.Outcome.HIT -> {
+                    flashAt(shot.landingX)
+                    pushScene(showCharge = false)
+                }
+                PowerShotGame.Outcome.LEVEL_CLEARED -> {
+                    flashAt(shot.landingX)
+                    levelClearFlash()
+                    pushScene(showCharge = false)
+                }
+                PowerShotGame.Outcome.MISS -> {
+                    showGameOver()
+                    scheduleAutoRestart()
+                }
             }
             game.power = 0f
             inFlight = false
@@ -149,10 +155,13 @@ class GlyphShotService : GlyphMatrixService("Glyph-Shot") {
         // cannon (a little post)
         px(game.cannonX, game.groundY, BRIGHT)
         px(game.cannonX, game.groundY - 1, BRIGHT)
-        // target: bright span on the ground + a tick above its centre
-        for (x in (game.targetX - game.tol)..(game.targetX + game.tol)) px(x, game.groundY, BRIGHT)
-        px(game.targetX, game.groundY - 1, MID)
-        px(game.targetX, game.groundY - 2, MID)
+        // targets: bright span on the ground + a tick above each remaining one
+        for (t in game.targets) {
+            if (t.hit) continue
+            for (x in (t.x - t.tol)..(t.x + t.tol)) px(x, game.groundY, BRIGHT)
+            px(t.x, game.groundY - 1, MID)
+            px(t.x, game.groundY - 2, MID)
+        }
         // charge meter on the left, capped to the visible LEDs of that column so the fill
         // maps exactly onto cells that exist (it oscillates up and down until release)
         if (showCharge) {
@@ -192,6 +201,20 @@ class GlyphShotService : GlyphMatrixService("Glyph-Shot") {
             delay(110)
             runCatching { manager.setMatrixFrame(renderArray(false, null, emptyList())) }
             delay(90)
+        }
+    }
+
+    /** Level cleared: a quick double pulse of the whole ground line. */
+    private suspend fun levelClearFlash() {
+        val manager = gmm ?: return
+        val n = game.size
+        repeat(2) {
+            val a = renderArray(false, null, emptyList())
+            for (x in 0 until n) a[game.groundY * n + x] = BRIGHT
+            runCatching { manager.setMatrixFrame(a) }
+            delay(90)
+            runCatching { manager.setMatrixFrame(renderArray(false, null, emptyList())) }
+            delay(70)
         }
     }
 
