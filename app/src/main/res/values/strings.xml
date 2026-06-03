@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Glyph Shot</string>
+    <string name="toy_name">Power Shot</string>
+    <string name="toy_summary">Hold to charge, release to fire at the target</string>
+</resources>
